@@ -5,6 +5,13 @@ Test task. Two packages:
 - `frontend/` - React 18 + Vite + TypeScript + Tailwind. Hosted on Firebase Hosting.
 - `backend/` - Node 20 + Express + ws + SQLite. Hosted on Render.
 
+Live:
+
+- Frontend: <https://fitness-helper-test.web.app>
+- Backend: <https://fitness-helper-backend.onrender.com> (`/health`, `POST /jobs`, `GET /jobs/:id`, `WS /ws?jobId=...`)
+
+Note: Render free tier sleeps after 15 min idle, the first request may take ~50s while it wakes up.
+
 The flow: Wish -> Weight -> Goal weight -> Processing. The Processing screen
 runs a backend job in one of two modes: WebSocket (live progress %) or HTTP
 polling (indeterminate bar, then mock result).
@@ -91,9 +98,9 @@ sequenceDiagram
 ## Architecture notes
 
 SQLite. Spec allows it, the schema is tiny (`id, status, progress, createdAt`
-plus input/result blobs). Single file, WAL mode, persistent disk on Render.
-If we needed Postgres later it would be a one-file change in `db.ts` and
-`store.ts`.
+plus input/result blobs). Single file, WAL mode. On Render free tier the
+DB is ephemeral, which is fine for the demo. If we needed Postgres later it
+would be a one-file change in `db.ts` and `store.ts`.
 
 Plain `EventEmitter` (no Redis). One Node process, no need for cross-process
 pub/sub. The bus only notifies, every read goes through SQLite, so a dropped
@@ -147,9 +154,11 @@ curl http://localhost:8080/jobs/<id>
 1. Connect the GitHub repo as a Render web service. Render picks up
    `backend/render.yaml`.
 2. Set `FRONTEND_ORIGIN` to the Firebase URL (e.g.
-   `https://fitnesshelper-app.web.app`).
-3. The persistent disk is mounted at `/data` and `DB_PATH=/data/jobs.db`, so
-   jobs survive restarts.
+   `https://fitness-helper-test.web.app`).
+3. SQLite runs ephemerally (free tier has no persistent disk). Jobs reset
+   when the service redeploys or sleeps, which is fine for the demo. To
+   persist across restarts, switch to a paid plan and re-add the `disk`
+   section to `render.yaml` with `DB_PATH=/data/jobs.db`.
 
 ### Frontend (Firebase Hosting)
 
