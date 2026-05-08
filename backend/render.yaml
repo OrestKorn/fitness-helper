@@ -1,7 +1,7 @@
 services:
   - type: web
-    name: fitnesshelper-backend
-    env: node
+    name: fitness-helper-backend
+    runtime: node
     plan: free
     buildCommand: npm install && npm run build
     startCommand: npm run start
@@ -9,13 +9,5 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 20.15.0
-      - key: PORT
-        value: 8080
-      - key: DB_PATH
-        value: /data/jobs.db
       - key: FRONTEND_ORIGIN
         sync: false
-    disk:
-      name: data
-      mountPath: /data
-      sizeGB: 1
